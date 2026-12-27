@@ -1,13 +1,20 @@
 {
-  "name": "ph-pagibig-loan",
-  "short_name": "ph-pagibig-loan",
+  "name": "PH Pag-IBIG Loan & MP2",
+  "short_name": "Pag-IBIG Calc",
+  "description": "Philippines Pag-IBIG Housing Loan amortization by repricing tier & MP2 5-year tax-free dividend estimator.",
   "lang": "en",
-  "start_url": "./",
+  "dir": "ltr",
   "scope": "./",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#f5f3ec",
-  "theme_color": "#f5f3ec",
+  "theme_color": "#1d4e6b",
   "icons": [
+    {
+      "src": "./icons/app-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
     {
       "src": "./icons/app-192.png",
       "sizes": "192x192",

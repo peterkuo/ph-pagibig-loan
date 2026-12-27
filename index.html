@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="PH">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="ph-pagibig-loan — a simple offline counter for phones, tablets and desktops.">
+  <meta name="theme-color" content="#1d4e6b">
+  <meta name="description" content="Philippines Pag-IBIG Housing Loan amortization by repricing tier and MP2 5-year tax-free dividend compounding estimator. 100% offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="ph-pagibig-loan">
-  <meta property="og:description" content="ph-pagibig-loan — a simple offline counter for phones, tablets and desktops.">
-  <title>ph-pagibig-loan</title>
+  <meta property="og:title" content="PH Pag-IBIG Loan &amp; MP2">
+  <meta property="og:description" content="Calculate Pag-IBIG Housing Loan monthly amortization by repricing tier and MP2 5-year tax-free dividend growth offline.">
+  <title>PH Pag-IBIG Loan &amp; MP2</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -25,28 +26,286 @@
 </head>
 <body>
   <main>
-    <header>
-      <strong dir="ltr">ph-pagibig-loan</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle" data-text="appTitle">PH Pag-IBIG Loan &amp; MP2</strong>
+          <span class="region-badge" data-text="regionBadge">PH Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; Pag-IBIG Rules" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="lawReviewBanner" class="law-banner" role="status" hidden>
+      <svg class="inline-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 20h20L12 3z"/><path d="M12 9v5"/><circle cx="12" cy="17.2" r="0.8" fill="currentColor"/></svg>
+      <span id="lawReviewText"></span>
+    </div>
+
+    <nav class="mobile-tabs" role="tablist" aria-label="View sections">
+      <button type="button" class="mob-tab" role="tab" data-tab="inputs" aria-selected="true" data-text="tabInputs">Inputs</button>
+      <button type="button" class="mob-tab" role="tab" data-tab="results" aria-selected="false" data-text="tabResults">Results</button>
+      <button type="button" class="mob-tab" role="tab" data-tab="schedule" aria-selected="false" data-text="tabSchedule">Schedule</button>
+    </nav>
+
+    <div class="workspace">
+      <section class="panel panel-inputs is-active" data-panel="inputs">
+        <div class="mode-tabs" role="tablist" aria-label="Calculator mode">
+          <button id="modeHousing" type="button" class="mode-tab" data-mode="housing" aria-pressed="true" data-text="modeHousing">Housing Loan</button>
+          <button id="modeMp2" type="button" class="mode-tab" data-mode="mp2" aria-pressed="false" data-text="modeMp2">MP2 5-Yr Savings</button>
+        </div>
+
+        <button id="mobileLiveStrip" type="button" class="live-strip" aria-label="Jump to results">
+          <span class="live-strip-label" id="liveStripLabel">Monthly Amortization</span>
+          <strong class="live-strip-val num" id="liveStripVal" dir="ltr">₱0.00</strong>
+        </button>
+
+        <div class="card controls-card">
+          <div id="housingInputs" class="input-group">
+            <div class="field">
+              <label for="loanInput" class="label" data-text="loanAmountLabel">Housing Loan Amount (PHP)</label>
+              <div class="stepper">
+                <button id="loanDown" type="button" aria-label="-100,000 PHP">−100k</button>
+                <input id="loanInput" size="1" type="number" inputmode="numeric" min="0" max="10000000" step="50000" value="2500000">
+                <button id="loanUp" type="button" aria-label="+100,000 PHP">+100k</button>
+              </div>
+              <div class="preset-row" role="group" aria-label="Quick loan amounts">
+                <button type="button" class="preset-btn" data-loan-preset="1000000">₱1M</button>
+                <button type="button" class="preset-btn" data-loan-preset="2000000">₱2M</button>
+                <button type="button" class="preset-btn" data-loan-preset="2500000">₱2.5M</button>
+                <button type="button" class="preset-btn" data-loan-preset="3500000">₱3.5M</button>
+                <button type="button" class="preset-btn" data-loan-preset="6000000">₱6M</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="label" data-text="loanTermLabel">Loan Term</span>
+              <div class="term-row" role="group" aria-label="Loan term years">
+                <button type="button" class="chip-btn" data-term="5" aria-pressed="false">5y</button>
+                <button type="button" class="chip-btn" data-term="10" aria-pressed="false">10y</button>
+                <button type="button" class="chip-btn" data-term="15" aria-pressed="false">15y</button>
+                <button type="button" class="chip-btn" data-term="20" aria-pressed="true">20y</button>
+                <button type="button" class="chip-btn" data-term="25" aria-pressed="false">25y</button>
+                <button type="button" class="chip-btn" data-term="30" aria-pressed="false">30y</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="label" data-text="tierLabel">Fixed Repricing Period (EUF)</span>
+              <div class="tier-grid" role="group" aria-label="Repricing tier">
+                <button type="button" class="tier-btn" data-tier="1y" aria-pressed="false"><strong>1-Yr</strong><small>5.75%</small></button>
+                <button type="button" class="tier-btn" data-tier="3y" aria-pressed="true"><strong>3-Yr</strong><small>6.25%</small></button>
+                <button type="button" class="tier-btn" data-tier="5y" aria-pressed="false"><strong>5-Yr</strong><small>6.50%</small></button>
+                <button type="button" class="tier-btn" data-tier="10y" aria-pressed="false"><strong>10-Yr</strong><small>7.125%</small></button>
+                <button type="button" class="tier-btn" data-tier="15y" aria-pressed="false"><strong>15-Yr</strong><small>7.75%</small></button>
+                <button type="button" class="tier-btn" data-tier="20y" aria-pressed="false"><strong>20-Yr</strong><small>8.50%</small></button>
+                <button type="button" class="tier-btn" data-tier="25y" aria-pressed="false"><strong>25-Yr</strong><small>9.125%</small></button>
+                <button type="button" class="tier-btn" data-tier="30y" aria-pressed="false"><strong>30-Yr</strong><small>9.75%</small></button>
+              </div>
+            </div>
+
+            <details id="housingAdvanced" class="adv-box">
+              <summary data-text="advancedToggle">Special programs, post-repricing &amp; insurance</summary>
+              <div class="adv-body">
+                <div class="field">
+                  <span class="label" data-text="programLabel">Program / Rate Type</span>
+                  <div class="prog-row" role="group">
+                    <button type="button" class="chip-btn" data-program="standard" aria-pressed="true">Standard</button>
+                    <button type="button" class="chip-btn" data-program="ahp" aria-pressed="false">AHP 3%</button>
+                    <button type="button" class="chip-btn" data-program="promo4ph" aria-pressed="false">4PH 4.5%</button>
+                    <button type="button" class="chip-btn" data-program="custom" aria-pressed="false">Custom</button>
+                  </div>
+                </div>
+
+                <div id="customRateWrap" class="field inline-field" hidden>
+                  <label for="customRateInput" class="label" data-text="customRateLabel">Custom Interest Rate (% p.a.)</label>
+                  <input id="customRateInput" size="1" type="number" inputmode="decimal" min="0.5" max="25" step="0.125" value="6.25">
+                </div>
+
+                <button id="insToggle" type="button" class="check-toggle" aria-pressed="false">
+                  <svg class="check-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path class="tick" d="M7.5 12.5l3 3 6-6.5"/></svg>
+                  <span data-text="insToggleLabel">Add estimated MRI + Fire Insurance (~₱0.375 / ₱1k / mo)</span>
+                </button>
+
+                <button id="shockToggle" type="button" class="check-toggle" aria-pressed="false">
+                  <svg class="check-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path class="tick" d="M7.5 12.5l3 3 6-6.5"/></svg>
+                  <span data-text="shockToggleLabel">Simulate post-repricing rate change after lock-in</span>
+                </button>
+
+                <div id="shockRateWrap" class="field inline-field" hidden>
+                  <label for="shockRateInput" class="label" data-text="shockRateLabel">Expected Repriced Rate (% p.a.)</label>
+                  <input id="shockRateInput" size="1" type="number" inputmode="decimal" min="0.5" max="25" step="0.25" value="8.50">
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <div id="mp2Inputs" class="input-group" hidden>
+            <div class="field">
+              <span class="label" data-text="mp2ModeLabel">Deposit Style</span>
+              <div class="prog-row three-col" role="group">
+                <button type="button" class="chip-btn" data-mp2-preset="monthly" aria-pressed="true" data-text="mp2ModeMonthly">Monthly</button>
+                <button type="button" class="chip-btn" data-mp2-preset="lumpsum" aria-pressed="false" data-text="mp2ModeLumpsum">Lump-Sum</button>
+                <button type="button" class="chip-btn" data-mp2-preset="hybrid" aria-pressed="false" data-text="mp2ModeHybrid">Both</button>
+              </div>
+            </div>
+
+            <div id="mp2InitialWrap" class="field" hidden>
+              <label for="mp2InitialInput" class="label" data-text="mp2InitialLabel">Initial Lump-Sum Deposit (PHP)</label>
+              <div class="stepper">
+                <button id="mp2InitialDown" type="button" aria-label="-10,000 PHP">−10k</button>
+                <input id="mp2InitialInput" size="1" type="number" inputmode="numeric" min="0" max="100000000" step="5000" value="100000">
+                <button id="mp2InitialUp" type="button" aria-label="+10,000 PHP">+10k</button>
+              </div>
+              <div class="preset-row" role="group" aria-label="Quick lump-sum amounts">
+                <button type="button" class="preset-btn" data-mp2-init="50000">₱50k</button>
+                <button type="button" class="preset-btn" data-mp2-init="100000">₱100k</button>
+                <button type="button" class="preset-btn" data-mp2-init="250000">₱250k</button>
+                <button type="button" class="preset-btn" data-mp2-init="500000">₱500k</button>
+              </div>
+            </div>
+
+            <div id="mp2MonthlyWrap" class="field">
+              <label for="mp2MonthlyInput" class="label" data-text="mp2MonthlyLabel">Monthly Deposit (PHP · min ₱500)</label>
+              <div class="stepper">
+                <button id="mp2MonthlyDown" type="button" aria-label="-500 PHP">−500</button>
+                <input id="mp2MonthlyInput" size="1" type="number" inputmode="numeric" min="0" max="10000000" step="500" value="5000">
+                <button id="mp2MonthlyUp" type="button" aria-label="+500 PHP">+500</button>
+              </div>
+              <div class="preset-row" role="group" aria-label="Quick monthly deposits">
+                <button type="button" class="preset-btn" data-mp2-mon="1000">₱1k</button>
+                <button type="button" class="preset-btn" data-mp2-mon="3000">₱3k</button>
+                <button type="button" class="preset-btn" data-mp2-mon="5000">₱5k</button>
+                <button type="button" class="preset-btn" data-mp2-mon="10000">₱10k</button>
+                <button type="button" class="preset-btn" data-mp2-mon="20000">₱20k</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="mp2RateInput" class="label" data-text="mp2RateLabel">Annual Dividend Rate (% p.a.)</label>
+              <div class="rate-preset-row">
+                <button type="button" class="chip-btn" data-mp2-rate="7.12" aria-pressed="true">7.12% '25</button>
+                <button type="button" class="chip-btn" data-mp2-rate="7.10" aria-pressed="false">7.10% '24</button>
+                <button type="button" class="chip-btn" data-mp2-rate="6.86" aria-pressed="false">6.86% Avg</button>
+                <input id="mp2RateInput" size="1" type="number" inputmode="decimal" min="0.5" max="20" step="0.01" value="7.12" aria-label="Custom MP2 dividend rate">
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="label" data-text="mp2PayoutLabel">Dividend Payout Option</span>
+              <div class="dir-row" role="group">
+                <button type="button" class="dir-btn" data-payout="compounded" aria-pressed="true" data-text="mp2PayoutCompounded">5-Yr Compounded</button>
+                <button type="button" class="dir-btn" data-payout="annual" aria-pressed="false" data-text="mp2PayoutAnnual">Annual Payout</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button id="loadSampleBtn" type="button" class="btn-secondary" data-text="loadSample">Load Sample</button>
+            <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="right-col">
+        <section class="panel card hero-card" data-panel="results" aria-live="polite">
+          <div class="hero-head">
+            <span id="heroLabel" class="label">Monthly Amortization</span>
+            <span id="statusPill" class="status-pill">3-Yr Fixed · 6.25%</span>
+          </div>
+
+          <div class="hero-metric">
+            <output id="heroOutput" dir="ltr">₱0.00</output>
+          </div>
+          <div id="heroSub" class="sub-metric" dir="ltr"></div>
+
+          <div class="breakdown-grid">
+            <div class="bd-cell">
+              <span id="bdLabel1">Loan Principal</span>
+              <strong id="bdVal1" class="num" dir="ltr">₱0.00</strong>
+            </div>
+            <div class="bd-cell">
+              <span id="bdLabel2">Total Interest</span>
+              <strong id="bdVal2" class="num" dir="ltr">₱0.00</strong>
+            </div>
+            <div class="bd-cell">
+              <span id="bdLabel3">Bal. after 3y lock</span>
+              <strong id="bdVal3" class="num" dir="ltr">₱0.00</strong>
+            </div>
+            <div class="bd-cell">
+              <span id="bdLabel4">Est. Min. Income (35%)</span>
+              <strong id="bdVal4" class="num accent-text" dir="ltr">₱0.00</strong>
+            </div>
+          </div>
+
+          <p id="insightBanner" class="insight-banner" hidden></p>
+
+          <div class="result-actions">
+            <button id="share" type="button" class="btn-primary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4"/><path d="M15.4 6.5l-6.8 4"/></svg>
+              <span data-text="share">Share Result</span>
+            </button>
+            <button id="copySummary" type="button" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span data-text="copySummary">Copy</span>
+            </button>
+            <button id="exportCsv" type="button" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
+              <span data-text="exportCsv">CSV</span>
+            </button>
+            <button id="printBtn" type="button" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>
+              <span data-text="printBtn">Print A4</span>
+            </button>
+          </div>
+
+          <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+        </section>
+
+        <section class="panel card schedule-card" data-panel="schedule">
+          <div class="schedule-head">
+            <div>
+              <h2 id="scheduleTitle" class="card-subtitle">Repricing Tier Comparison</h2>
+              <p id="scheduleHint" class="muted">Tap any tier row to apply that repricing period.</p>
+            </div>
+            <div id="scheduleViewToggle" class="mini-switch" role="group" aria-label="Schedule view">
+              <button type="button" class="mini-btn" data-sview="tiers" aria-pressed="true">Tiers</button>
+              <button type="button" class="mini-btn" data-sview="yearly" aria-pressed="false">Yearly</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table id="scheduleTable" class="data-table">
+              <thead id="scheduleHead"></thead>
+              <tbody id="scheduleBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+      <h2 id="guide" data-text="help">Help &amp; Pag-IBIG Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
-    <div class="lang-row">
-      <label for="language" data-text="language">Language</label>
-      <select id="language" aria-label="Language"></select>
-    </div>
-    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Philippines Pag-IBIG 2025–2026 Basis</h3>
+      <p data-text="rulesHousingNote"></p>
+      <p data-text="rulesMp2Note"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
@@ -68,6 +327,7 @@
     <h3>Android</h3>
     <p data-text="installAndroid"></p>
     <!-- /web:install -->
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
@@ -77,6 +337,10 @@
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
 </body>
 </html>

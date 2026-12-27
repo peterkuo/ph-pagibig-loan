@@ -1,45 +1,22 @@
-# ph-pagibig-loan
+# PH Pag-IBIG Loan & MP2
 
-A starter counter for iPhone, iPad, Android phones and tablets, and desktop browsers. Press + or − to count. Clear resets the value. The count is kept in memory.
+A fast, 100% offline Philippines Pag-IBIG Fund (HDMF) calculator for **Housing Loan amortization by repricing tier** and **MP2 5-year tax-free dividend compounding**.
 
-## Page views
+> **Region Notice (`PH` Only):** Built specifically for Philippines Pag-IBIG Fund 2025–2026 rules. Local planning estimate only — not official financial, tax, or legal advice. Confirm current rates and eligibility with [Pag-IBIG Fund (HDMF)](https://www.pagibigfund.gov.ph/).
 
-On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/ph-pagibig-loan/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+## Features
 
-## Updates and offline use
+- **Pag-IBIG Housing Loan (End-User Home Financing):**
+  - Compare all 8 fixed repricing tiers (`1-Yr 5.75%` to `30-Yr 9.75%` p.a.) side-by-side with 1-tap switching.
+  - Integer-centavo amortization with zero payoff rounding drift, remaining balance at end of lock-in period, and estimated 35% Gross Monthly Income (GMI) benchmark.
+  - Collapsible advanced options: AHP Socialized (`3.00%`), Expanded 4PH Promo (`4.50%`), Custom rate, estimated MRI + Fire Insurance toggle, and post-repricing rate change simulator.
+- **Pag-IBIG MP2 (Modified Pag-IBIG II) 5-Year Savings:**
+  - Supports Monthly (`₱500+`), Lump-Sum, or Combined deposits.
+  - Models Pag-IBIG annual dividend compounding vs. annual payout using official historical rates (`7.12%` 2025, `7.10%` 2024, `7.05%` 2023, `6.86%` 5-year average, or custom).
+  - Shows 100% tax-free dividends and tax saved vs. a 20% bank Final Withholding Tax.
+- **Offline & Portable:**
+  - Zero external CDN dependencies, zero server uploads, installable PWA (`sw.js`), single-file `offline.html`, CSV export (UTF-8 BOM), and clean A4 print stylesheet.
 
-Browser tabs check for a new release each time you open or reload the page. An installed app keeps a separate copy. Use **? → Check for updates and install** in the installed app to upgrade it. If you have work in progress, reopen the app after finishing. Both modes can use their last complete copy offline. Clearing site data can remove cached versions.
+## License
 
-To keep a version, download its offline HTML before updating. The saved file stays on that version even when connected to the internet. Keep the old file and download a new copy after updating the website.
-
-With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open the saved file in a browser with JavaScript enabled. Download it again for updates.
-
-For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online to cache the app.
-
-Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Only the language preference is saved locally.
-
-## Version history
-
-Open Help (?) and expand **Version history** while online. The three most recent older releases appear first. Choose **Open** to try a fixed version in a separate tab or **Download** to keep its standalone HTML. Each release has separate preferences. Your current tab and installed version stay in place.
-
-On an authorized release, `node tools/publish.mjs` archives the previous published build and keeps the preview number. Verify the previous deployment first. To backfill a reviewed release, run `node tools/history.mjs <full-commit-id>` with its confirmed Git ID on the history of `origin/main`. Check the resulting `history/index.json`, matching HTML, license and isolated storage. Exclude unsafe versions in `tools/blocked-versions.json` and remove their files and index entries.
-
-## Development
-
-Use Node.js 22.15+ or 24+ and Git. Run from the project root.
-
-```sh
-node tools/prepare-preview.mjs
-node --test tools/verify.mjs
-node tools/preview.mjs
-```
-
-Check that origin/main reflects the last push. The first preview uses v001. Changes after a release use its next number. Starting the preview server also prepares the version and offline build. Repeat the preparation command after edits to regenerate the download without advancing the number. An unchanged published checkout keeps its original version.
-
-Open [the preview](http://127.0.0.1:4173/). A different port can be passed as the last argument. After release authorization, use `node tools/publish.mjs` on clean main with the confirmed origin. Fill all 18 localized display names in `tools/directory-names.json` before publishing. Both Chinese entries need Chinese text. The initial test skips an entirely blank map. The publisher always checks the names before archiving or pushing and verifies the preview number against the remote. The publisher uses the sibling webapp-kit and webApps checkouts and authenticated GitHub CLI to verify the public deployment and update the shared directory. Retry the same command after fixing a failed sync. Check the live UI separately.
-
-## Author and license
-
-I write under the pen name TaiOne, which sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.
-
-[MIT License](LICENSE) · [Handoff](docs/HANDOFF.md)
+MIT License — see [LICENSE](./LICENSE).
